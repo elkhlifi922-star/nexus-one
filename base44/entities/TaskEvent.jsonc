@@ -1,0 +1,129 @@
+{
+  "name": "TaskEvent",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "description": "Run this event belongs to"
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "Owner of the run, so the stream stays readable by them"
+    },
+    "seq": {
+      "type": "number",
+      "description": "Monotonic ordering key, so events stay in order"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "claimed",
+        "lock",
+        "waiting",
+        "checkpoint",
+        "resumed",
+        "plan",
+        "edit",
+        "verify",
+        "command",
+        "output",
+        "retry",
+        "completed",
+        "failed",
+        "cancelled",
+        "intent",
+        "task",
+        "replan"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "purple",
+        "yellow",
+        "blue",
+        "yellow",
+        "purple",
+        "blue",
+        "green",
+        "blue",
+        "gray",
+        "yellow",
+        "green",
+        "red",
+        "gray",
+        "blue",
+        "purple",
+        "yellow"
+      ],
+      "description": "What happened at this moment of the run"
+    },
+    "message": {
+      "type": "string",
+      "description": "One short line shown live to the owner"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Extra detail, such as a command output or a failing check"
+    },
+    "data": {
+      "type": "object",
+      "description": "Structured payload for this event"
+    }
+  },
+  "required": [
+    "run_id",
+    "type",
+    "message"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

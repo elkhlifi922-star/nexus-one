@@ -1,0 +1,84 @@
+{
+  "name": "AppFile",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "File name shown to the owner"
+    },
+    "file_uri": {
+      "type": "string",
+      "description": "Private storage reference of the uploaded file"
+    },
+    "mime": {
+      "type": "string",
+      "description": "File type reported by the browser"
+    },
+    "size": {
+      "type": "number",
+      "description": "Size in bytes"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "upload",
+        "reference"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "upload",
+      "description": "Owner upload or a reference design attached to a project"
+    },
+    "project_id": {
+      "type": "string",
+      "description": "Project this file was attached to, when there is one"
+    }
+  },
+  "required": [
+    "name",
+    "file_uri"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

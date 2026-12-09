@@ -1,0 +1,93 @@
+{
+  "name": "CheckpointFile",
+  "type": "object",
+  "properties": {
+    "checkpoint_id": {
+      "type": "string",
+      "description": "Snapshot header this file belongs to"
+    },
+    "project_id": {
+      "type": "string",
+      "description": "Project the snapshot was taken from"
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "Owner of the project, so the snapshot stays readable by them"
+    },
+    "path": {
+      "type": "string",
+      "description": "File path inside the project"
+    },
+    "language": {
+      "type": "string",
+      "description": "html, css, javascript, json or text"
+    },
+    "content": {
+      "type": "string",
+      "description": "Frozen file contents at snapshot time"
+    },
+    "size": {
+      "type": "number",
+      "description": "Character count of the stored content"
+    },
+    "revision": {
+      "type": "number",
+      "description": "File revision that was captured"
+    }
+  },
+  "required": [
+    "checkpoint_id",
+    "project_id",
+    "path"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

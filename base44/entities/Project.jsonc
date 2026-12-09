@@ -1,0 +1,107 @@
+{
+  "name": "Project",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Project name shown across the workspace"
+    },
+    "description": {
+      "type": "string",
+      "description": "What the owner asked NEXUS ONE to build"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "website",
+        "webapp"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "website",
+      "description": "Website or web application"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "scaffold",
+        "in_progress",
+        "ready",
+        "published"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "blue",
+        "green"
+      ],
+      "default": "scaffold",
+      "description": "How far the project has come"
+    },
+    "engine_state": {
+      "type": "string",
+      "enum": [
+        "not_connected",
+        "connected"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "not_connected",
+      "description": "Whether the AI build engine is attached to this project"
+    },
+    "last_opened": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last time the owner opened the workspace"
+    }
+  },
+  "required": [
+    "name",
+    "type"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

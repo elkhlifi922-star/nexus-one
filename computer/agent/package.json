@@ -1,0 +1,11 @@
+{
+  "name": "nexus-computer-agent",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Control plane for the NEXUS ONE virtual computer",
+  "main": "server.mjs",
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "name": "ProjectLock",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "Project this lock protects"
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "Owner of the project the lock belongs to"
+    },
+    "holder": {
+      "type": "string",
+      "description": "Worker token holding the lock, empty when free"
+    },
+    "run_id": {
+      "type": "string",
+      "description": "Run that holds the lock"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Lease expiry; an expired lock is free again"
+    },
+    "note": {
+      "type": "string",
+      "description": "Why the lock was released"
+    }
+  },
+  "required": [
+    "project_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

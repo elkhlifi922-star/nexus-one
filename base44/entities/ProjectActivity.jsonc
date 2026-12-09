@@ -1,0 +1,101 @@
+{
+  "name": "ProjectActivity",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "Project this entry belongs to"
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "Owner of the project, so the entry stays readable by them"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "created",
+        "saved",
+        "run",
+        "tested",
+        "error",
+        "file_added",
+        "file_removed",
+        "renamed"
+      ],
+      "enumColors": [
+        "blue",
+        "blue",
+        "purple",
+        "green",
+        "red",
+        "gray",
+        "gray",
+        "gray"
+      ],
+      "description": "What happened"
+    },
+    "message": {
+      "type": "string",
+      "description": "Short human readable summary"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Optional extra detail, such as a failing check"
+    }
+  },
+  "required": [
+    "project_id",
+    "kind",
+    "message"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

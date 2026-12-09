@@ -1,0 +1,156 @@
+{
+  "name": "BrainMemory",
+  "type": "object",
+  "properties": {
+    "scope": {
+      "type": "string",
+      "enum": [
+        "project",
+        "thread"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "project",
+      "description": "Project memory and conversation memory are kept apart"
+    },
+    "project_id": {
+      "type": "string",
+      "description": "Project this memory belongs to, for project scope"
+    },
+    "thread_id": {
+      "type": "string",
+      "description": "Conversation this memory belongs to, for thread scope"
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "Owner of the memory"
+    },
+    "context": {
+      "type": "string",
+      "description": "Compact project context the brain reads instead of the whole conversation"
+    },
+    "requirements": {
+      "type": "array",
+      "description": "Requirements taken from the original brief",
+      "items": {
+        "type": "string"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "description": "Decisions already taken, newest last",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    "known_issues": {
+      "type": "array",
+      "description": "Problems the brain already ran into",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    "completed": {
+      "type": "array",
+      "description": "Tasks already finished",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ]
+      }
+    },
+    "position": {
+      "type": "string",
+      "description": "Last point of execution reached in the project"
+    }
+  },
+  "required": [
+    "scope"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

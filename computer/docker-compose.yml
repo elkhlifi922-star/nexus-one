@@ -1,0 +1,33 @@
+# The real Linux machine behind the Virtual Computer.
+#
+# Nothing here runs on Base44: the app is serverless, so the desktop needs its
+# own small host (a 2 vCPU / 4 GB VPS is enough). Start it, then set three
+# secrets in the app:
+#
+#   COMPUTER_CONTROL_URL   http://<host>:7070        (or your https domain)
+#   COMPUTER_CONTROL_KEY   the same value as AGENT_KEY below
+#   VIRTUAL_COMPUTER_WS_URL ws://<host>:7070/ws      (wss:// behind a proxy)
+#
+# Until those are set the workspace reports the computer as offline and refuses
+# to run commands instead of pretending.
+
+services:
+  computer:
+    build: .
+    restart: unless-stopped
+    shm_size: "1gb"
+    environment:
+      AGENT_KEY: ${AGENT_KEY:?set AGENT_KEY to a long random string}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:7070}
+      SCREEN: 1440x900x24
+      WORKSPACE_ROOT: /workspace
+    ports:
+      - "7070:7070"   # agent: exec, browser, files, display channel
+      - "6080:6080"   # noVNC web client (websockify)
+    volumes:
+      - workspace:/workspace
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  workspace:

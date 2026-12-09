@@ -1,0 +1,72 @@
+{
+  "name": "ProjectFile",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "Project this file belongs to"
+    },
+    "path": {
+      "type": "string",
+      "description": "File path inside the project, e.g. index.html"
+    },
+    "language": {
+      "type": "string",
+      "description": "html, css, javascript, json or text"
+    },
+    "content": {
+      "type": "string",
+      "description": "File contents"
+    },
+    "revision": {
+      "type": "number",
+      "default": 0,
+      "description": "Incremented on every write, so concurrent edits can be detected"
+    }
+  },
+  "required": [
+    "project_id",
+    "path"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

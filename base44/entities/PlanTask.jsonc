@@ -1,0 +1,211 @@
+{
+  "name": "PlanTask",
+  "type": "object",
+  "properties": {
+    "brain_run_id": {
+      "type": "string",
+      "description": "Brain run that owns this task"
+    },
+    "project_id": {
+      "type": "string",
+      "description": "Project the task works on, when there is one"
+    },
+    "thread_id": {
+      "type": "string",
+      "description": "Conversation the plan belongs to"
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "Owner of the plan, so the row stays readable by them"
+    },
+    "key": {
+      "type": "string",
+      "description": "Short stable id inside the plan, e.g. T1"
+    },
+    "title": {
+      "type": "string",
+      "description": "Imperative one line title"
+    },
+    "description": {
+      "type": "string",
+      "description": "What this task does, detailed enough to run alone"
+    },
+    "expected": {
+      "type": "string",
+      "description": "Expected result once the task is done"
+    },
+    "depends_on": {
+      "type": "array",
+      "description": "Keys of the tasks that must be done first",
+      "items": {
+        "type": "string"
+      }
+    },
+    "priority": {
+      "type": "number",
+      "default": 5,
+      "description": "Execution priority, lower runs first"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "assistant",
+        "computer"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ],
+      "default": "assistant",
+      "description": "Which worker executes this task"
+    },
+    "command": {
+      "type": "string",
+      "description": "Shell command for a computer task"
+    },
+    "validation": {
+      "type": "array",
+      "description": "Machine checkable criteria the result must meet",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "file_exists",
+              "contains",
+              "not_contains",
+              "min_files",
+              "html_title"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "running",
+        "done",
+        "failed",
+        "blocked",
+        "skipped"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "green",
+        "red",
+        "yellow",
+        "gray"
+      ],
+      "default": "pending",
+      "description": "State of this task inside the plan"
+    },
+    "attempts": {
+      "type": "number",
+      "default": 0,
+      "description": "How many runs were started for this task"
+    },
+    "run_id": {
+      "type": "string",
+      "description": "Execution run that carries this task"
+    },
+    "result": {
+      "type": "string",
+      "description": "What the run produced"
+    },
+    "error": {
+      "type": "string",
+      "description": "Why the task failed"
+    },
+    "applied": {
+      "type": "array",
+      "description": "Project files this task wrote",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    "order": {
+      "type": "number",
+      "default": 0,
+      "description": "Position in the plan, for display"
+    }
+  },
+  "required": [
+    "brain_run_id",
+    "key",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

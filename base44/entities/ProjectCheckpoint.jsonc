@@ -1,0 +1,124 @@
+{
+  "name": "ProjectCheckpoint",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "Project this snapshot belongs to"
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "Owner of the project, so the snapshot stays readable by them"
+    },
+    "label": {
+      "type": "string",
+      "description": "Short human readable name, e.g. the instruction that was about to be applied"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Why the snapshot was taken"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "assistant",
+        "restore",
+        "manual"
+      ],
+      "enumColors": [
+        "purple",
+        "yellow",
+        "blue"
+      ],
+      "default": "assistant",
+      "description": "What created the snapshot"
+    },
+    "task_run_id": {
+      "type": "string",
+      "description": "Run that triggered the snapshot"
+    },
+    "file_count": {
+      "type": "number",
+      "description": "Number of files captured"
+    },
+    "size": {
+      "type": "number",
+      "description": "Total characters captured"
+    },
+    "files": {
+      "type": "array",
+      "description": "Legacy inline copy, kept only for snapshots taken before per-file storage",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    }
+  },
+  "required": [
+    "project_id",
+    "label"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

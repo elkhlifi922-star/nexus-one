@@ -1,0 +1,247 @@
+{
+  "name": "TaskRun",
+  "type": "object",
+  "properties": {
+    "thread_id": {
+      "type": "string",
+      "description": "Conversation this run belongs to"
+    },
+    "project_id": {
+      "type": "string",
+      "description": "Project the run was allowed to edit, when there is one"
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "User id that owns the run, stamped by the queue"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "assistant",
+        "brain",
+        "computer"
+      ],
+      "enumColors": [
+        "purple",
+        "pink",
+        "blue"
+      ],
+      "default": "assistant",
+      "description": "Which worker executes this run: the brain plans and supervises, the assistant edits files, the computer runs commands"
+    },
+    "goal": {
+      "type": "string",
+      "description": "What the owner asked for, kept so an interrupted run can be resumed"
+    },
+    "priority": {
+      "type": "number",
+      "default": 5,
+      "description": "Queue priority, lower runs first"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "claimed",
+        "running",
+        "verifying",
+        "waiting",
+        "completed",
+        "failed",
+        "interrupted",
+        "stopped",
+        "cancelled"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "blue",
+        "purple",
+        "yellow",
+        "green",
+        "red",
+        "yellow",
+        "gray",
+        "gray"
+      ],
+      "default": "queued",
+      "description": "Lifecycle state of the run"
+    },
+    "attempts": {
+      "type": "number",
+      "default": 1,
+      "description": "Execution attempt currently in progress"
+    },
+    "max_attempts": {
+      "type": "number",
+      "default": 3,
+      "description": "How many attempts the worker may use before giving up"
+    },
+    "waits": {
+      "type": "number",
+      "default": 0,
+      "description": "How many times the run stepped aside because the project was locked"
+    },
+    "available_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Earliest moment the queue may claim this run again"
+    },
+    "lease_owner": {
+      "type": "string",
+      "description": "Token of the worker that holds the run"
+    },
+    "lease_expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Lease expiry; an expired lease means the worker died"
+    },
+    "heartbeat_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last proof of life from the worker"
+    },
+    "lock_id": {
+      "type": "string",
+      "description": "Project lock this run holds"
+    },
+    "payload": {
+      "type": "object",
+      "description": "Inputs the worker needs: prompt, history, attachments, command, plan state"
+    },
+    "steps": {
+      "type": "array",
+      "description": "Plan for this run, with the state of each step",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "done",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "title"
+        ]
+      }
+    },
+    "applied_files": {
+      "type": "array",
+      "description": "Project files this run wrote",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    "checkpoint_id": {
+      "type": "string",
+      "description": "Snapshot taken before this run changed files"
+    },
+    "verification": {
+      "type": "object",
+      "description": "Result of the check that must pass before a run counts as complete"
+    },
+    "reply": {
+      "type": "string",
+      "description": "Answer produced for the owner"
+    },
+    "error_code": {
+      "type": "string",
+      "description": "Machine readable failure reason, e.g. VERIFICATION_FAILED"
+    },
+    "provider": {
+      "type": "string",
+      "description": "Model provider that answered"
+    },
+    "model": {
+      "type": "string",
+      "description": "Model that answered"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Short outcome, or the failure reason"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "goal",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
